@@ -6,8 +6,8 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
-from django.core.exceptions import ValidationError
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -54,8 +54,8 @@ def _enviar(fn, user):
     try:
         fn(user)
         return ''
-    except (smtplib.SMTPException, OSError):
-        return 'No se pudo enviar el correo. Revisa la configuración del correo (EMAIL_*) o inténtalo más tarde.'
+    except (smtplib.SMTPException, OSError, correo.ErrorEnvioCorreo) as exc:
+        return str(exc) or 'No se pudo enviar el correo. Revisa la configuración del correo o inténtalo más tarde.'
 
 
 def _en_espera(clave):
@@ -108,15 +108,19 @@ def crear_cuenta(request):
                         username=usuario,
                         email=mail,
                         password=f['clave'],
-                        is_active=True,
+                        is_active=False,
                     )
                     servicios.preparar_cuenta(user, f['finca'].strip(), usuario)
+                    fallo = _enviar(correo.enviar_confirmacion, user)
+                    if fallo:
+                        raise correo.ErrorEnvioCorreo(fallo)
             except IntegrityError:
                 general = 'Ese usuario o ese correo ya existe. Prueba con otros datos.'
+            except correo.ErrorEnvioCorreo as exc:
+                general = f'No se pudo enviar el correo de confirmación: {exc}'
             else:
-                login(request, user)
-                messages.success(request, 'Cuenta creada correctamente.')
-                return redirect('panel')
+                cache.set('reenvio:' + mail.lower(), 1, ESPERA_REENVIO)
+                return render(request, 'cacao/revisa_correo.html', {'correo': mail, 'espera': ESPERA_REENVIO})
     f['clave'] = f['clave2'] = ''
     return render(request, 'cacao/crear_cuenta.html', {'f': f, 'errores': errores, 'general': general})
 
