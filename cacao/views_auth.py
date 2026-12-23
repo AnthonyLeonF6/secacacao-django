@@ -19,6 +19,8 @@ from . import correo, seguridad, servicios
 from .models import Perfil
 
 User = get_user_model()
+
+
 def _clave_debil(clave, user=None):
     """Devuelve el primer motivo (en español) por el que la contraseña no sirve, o ''."""
     try:
@@ -102,18 +104,19 @@ def crear_cuenta(request):
         if not errores and not general:
             try:
                 with transaction.atomic():
-                    user = User.objects.create_user(username=usuario, email=mail, password=f['clave'], is_active=False)
+                    user = User.objects.create_user(
+                        username=usuario,
+                        email=mail,
+                        password=f['clave'],
+                        is_active=True,
+                    )
                     servicios.preparar_cuenta(user, f['finca'].strip(), usuario)
-                    fallo = _enviar(correo.enviar_confirmacion, user)
-                    if fallo:
-                        raise OSError(fallo)  # deshace la cuenta: no queda un usuario sin poder confirmarse
-            except OSError as e:
-                general = str(e)
             except IntegrityError:
                 general = 'Ese usuario o ese correo ya existe. Prueba con otros datos.'
             else:
-                cache.set('reenvio:' + mail.lower(), 1, ESPERA_REENVIO)
-                return render(request, 'cacao/revisa_correo.html', {'correo': mail, 'espera': ESPERA_REENVIO})
+                login(request, user)
+                messages.success(request, 'Cuenta creada correctamente.')
+                return redirect('panel')
     f['clave'] = f['clave2'] = ''
     return render(request, 'cacao/crear_cuenta.html', {'f': f, 'errores': errores, 'general': general})
 
