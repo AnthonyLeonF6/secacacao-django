@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="es-EC">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2A1E17">
+  <meta name="description" content="SECACACAO: monitoreo del secado del cacao con sensor Bluetooth.">
+  <link rel="icon" type="image/png" href="{% static 'cacao/img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'cacao/css/styles.css' %}">
+  <title>{% block titulo_doc %}SECACACAO{% endblock %}</title>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<noscript><div class="aviso-error" style="margin:16px" role="alert">SECACACAO necesita JavaScript para mostrar lecturas en vivo y conectar el sensor. Actívalo en tu navegador.</div></noscript>
+{% block cuerpo %}{% endblock %}
+{% if gtm_id %}<script src="{% static 'cacao/js/etiquetas.js' %}" data-id="{{ gtm_id }}" defer></script>{% endif %}
+</body>
+</html>

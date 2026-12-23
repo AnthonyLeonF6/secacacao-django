@@ -1,0 +1,17 @@
+{% extends 'cacao/auth_base.html' %}
+{% load cacao_extras %}
+{% block titulo_doc %}Nueva contraseña · SECACACAO{% endblock %}
+{% block form %}
+<form method="post" class="auth__box" style="gap:16px" novalidate>
+  {% csrf_token %}
+  <h1 class="h1">Nueva contraseña</h1>
+  <div class="auth__lead">Escribe tu correo y te enviamos un enlace para crear una contraseña nueva.</div>
+  <div class="field">
+    <label for="r-correo">Correo electrónico</label>
+    <input id="r-correo" name="correo" class="input" type="email" inputmode="email" autocomplete="email" value="{{ correo }}">
+  </div>
+  {% if error %}<div role="alert" class="aviso-error">{% icono 'circuloAviso' 20 2.2 %}<span>{{ error }}</span></div>{% endif %}
+  <button type="submit" class="btn">Enviar enlace</button>
+  <a href="{% url 'ingresar' %}" class="btn--link">Volver a iniciar sesión</a>
+</form>
+{% endblock %}

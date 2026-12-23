@@ -1,0 +1,46 @@
+{% extends 'cacao/auth_base.html' %}
+{% load cacao_extras %}
+{% block titulo_doc %}Crear cuenta · SECACACAO{% endblock %}
+{% block form %}
+<form method="post" class="auth__box" style="gap:16px" novalidate id="form-cuenta" data-url-usuario="{% url 'usuario_disponible' %}">
+  {% csrf_token %}
+  <h1 class="h1">Crea tu cuenta</h1>
+  <div class="auth__lead">Tus lotes y lecturas se guardan en tu cuenta, para verlos desde cualquier dispositivo.</div>
+  <div class="field">
+    <label for="s-finca">Nombre de la finca</label>
+    <input id="s-finca" name="finca" class="input{% if errores.finca %} input--err{% endif %}" value="{{ f.finca }}" placeholder="Ej.: Finca El Ceibo" autocomplete="off" maxlength="80" aria-invalid="{% if errores.finca %}true{% else %}false{% endif %}">
+    {% if errores.finca %}<div role="alert" class="err">{{ errores.finca }}</div>{% endif %}
+  </div>
+  <div class="field">
+    <label for="s-usuario">Usuario</label>
+    <input id="s-usuario" name="usuario" class="input{% if errores.usuario %} input--err{% endif %}" value="{{ f.usuario }}" placeholder="Mínimo 3 caracteres" autocomplete="username" maxlength="30" aria-invalid="{% if errores.usuario %}true{% else %}false{% endif %}">
+    <div role="alert" class="err" id="err-usuario">{{ errores.usuario }}</div>
+  </div>
+  <div class="field">
+    <label for="s-correo">Correo electrónico</label>
+    <input id="s-correo" name="correo" class="input{% if errores.correo %} input--err{% endif %}" type="email" inputmode="email" value="{{ f.correo }}" placeholder="nombre@correo.com" autocomplete="email" aria-invalid="{% if errores.correo %}true{% else %}false{% endif %}">
+    {% if errores.correo %}<div role="alert" class="err">{{ errores.correo }}</div>{% endif %}
+  </div>
+  <div class="field">
+    <label for="s-clave">Contraseña</label>
+    <div class="input-row">
+      <input id="s-clave" name="clave" class="input{% if errores.clave %} input--err{% endif %}" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" aria-invalid="{% if errores.clave %}true{% else %}false{% endif %}">
+      <button type="button" class="btn-mini" data-ver="s-clave s-clave2">Mostrar</button>
+    </div>
+    {% if errores.clave %}<div role="alert" class="err">{{ errores.clave }}</div>{% endif %}
+    <ul class="reglas" id="reglas-clave" aria-label="Requisitos de la contraseña">
+      <li data-regla="largo">Al menos 8 caracteres</li>
+      <li data-regla="no-numero">No solo números</li>
+      <li data-regla="mezcla">Mejor si mezcla letras y números</li>
+    </ul>
+  </div>
+  <div class="field">
+    <label for="s-clave2">Repite la contraseña</label>
+    <input id="s-clave2" name="clave2" class="input{% if errores.clave2 %} input--err{% endif %}" type="password" autocomplete="new-password" aria-invalid="{% if errores.clave2 %}true{% else %}false{% endif %}">
+    {% if errores.clave2 %}<div role="alert" class="err">{{ errores.clave2 }}</div>{% endif %}
+  </div>
+  {% if general %}<div role="alert" class="aviso-error">{% icono 'circuloAviso' 20 2.2 %}<span>{{ general }}</span></div>{% endif %}
+  <button type="submit" class="btn">Crear cuenta</button>
+  <a href="{% url 'ingresar' %}" class="btn--link">Ya tengo cuenta</a>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'cacao/auth_base.html' %}
+{% load cacao_extras %}
+{% block titulo_doc %}Iniciar sesión · SECACACAO{% endblock %}
+{% block form %}
+<form method="post" class="auth__box" style="gap:16px" novalidate>
+  {% csrf_token %}
+  <h1 class="h1">Inicia sesión</h1>
+  <div class="auth__lead">Entra a tu finca con tu correo.</div>
+  {% include 'cacao/_mensajes.html' %}
+  <div class="field">
+    <label for="l-correo">Correo electrónico</label>
+    <input id="l-correo" name="correo" class="input" type="email" inputmode="email" autocomplete="email" value="{{ correo }}">
+  </div>
+  <div class="field">
+    <label for="l-clave">Contraseña</label>
+    <div class="input-row">
+      <input id="l-clave" name="clave" class="input" type="password" autocomplete="current-password">
+      <button type="button" class="btn-mini" data-ver="l-clave">Mostrar</button>
+    </div>
+  </div>
+  {% if error %}<div role="alert" class="aviso-error">{% icono 'circuloAviso' 20 2.2 %}<span>{{ error }}</span></div>{% endif %}
+  {% if sin_confirmar %}
+  <button type="submit" class="btn btn--outline btn--sm" formaction="{% url 'reenviar_confirmacion' %}" formnovalidate>Reenviar correo de confirmación</button>
+  {% endif %}
+  <button type="submit" class="btn">Ingresar</button>
+  <button type="button" class="btn--link" id="btn-ayuda-ingreso" aria-expanded="false" aria-controls="ayuda-ingreso">Ayuda para ingresar</button>
+  <div class="aviso-ayuda" id="ayuda-ingreso" hidden>
+    Escribe el correo y la contraseña con los que creaste tu cuenta. Si es tu primera vez, pulsa «Crear cuenta» y confirma tu correo.
+    Si ya confirmaste, tus lotes y lecturas se guardan en tu cuenta.
+    <div style="margin-top:8px"><a class="btn--link" style="min-height:36px;padding:0" href="{% url 'restablecer_pedir' %}">¿Olvidaste tu contraseña?</a></div>
+  </div>
+  <div class="separador">¿Primera vez?</div>
+  <a href="{% url 'crear_cuenta' %}" class="btn btn--outline">Crear cuenta</a>
+</form>
+{% endblock %}

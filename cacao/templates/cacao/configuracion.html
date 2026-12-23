@@ -1,0 +1,100 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+<div class="grid-2">
+  <div class="col gap-20" style="min-width:0">
+    <div class="card">
+      <h2 class="h2">Finca</h2>
+      <form method="post" action="{% url 'guardar_finca' %}" class="col" style="gap:12px">{% csrf_token %}
+        <label for="c-finca" style="font-size:14px;font-weight:600">Nombre de la finca</label>
+        <div class="wrap" style="gap:8px">
+          <input id="c-finca" name="finca" class="input" style="flex:1 1 180px;min-width:0;width:auto" value="{{ perfil.finca }}" maxlength="80">
+          <button type="submit" class="btn btn--md">Guardar</button>
+        </div>
+      </form>
+      <div class="muted" style="font-size:13px">Cuenta: {{ user.email }} · usuario {{ perfil.usuario }}{% if perfil.es_admin %} · Administrador{% endif %}</div>
+      {% if perfil.es_admin %}<a class="btn btn--outline btn--sm btn--link" style="align-self:flex-start" href="{% url 'administracion' %}">Ir a Administración</a>{% endif %}
+    </div>
+
+    <div class="card">
+      <h2 class="h2">Áreas de secado</h2>
+      <div class="muted" style="font-size:14px;line-height:1.5">Reemplazan a las parcelas. Cada lote se asigna a una de estas áreas.</div>
+      <div class="col">
+        {% for x in areas %}
+        <div class="lista-fila">
+          <span style="flex:1;min-width:0;font-weight:600">{{ x.a.nombre }}</span>
+          <span class="muted" style="font-size:14px">{% if x.n == 1 %}1 lote{% else %}{{ x.n }} lotes{% endif %}</span>
+          <form method="post" action="{% url 'quitar_area' x.a.pk %}" class="btn-form">{% csrf_token %}
+            <button type="submit" class="btn-icono" {% if x.n > 0 or n_areas <= 1 %}disabled{% endif %} aria-label="Quitar el área {{ x.a.nombre }}">{% icono 'basura' 18 %}</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      <form method="post" action="{% url 'agregar_area' %}" class="col" style="gap:12px">{% csrf_token %}
+        <label for="c-area" style="font-size:14px;font-weight:600">Nueva área</label>
+        <div class="wrap" style="gap:8px">
+          <input id="c-area" name="nombre" class="input" style="flex:1 1 180px;min-width:0;width:auto" placeholder="Ej.: Secadora solar" autocomplete="off" maxlength="40">
+          <button type="submit" class="btn btn--outline btn--md">Agregar área</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col gap-20" style="min-width:0">
+    <div class="card gap-16">
+      <h2 class="h2">Límites de alerta</h2>
+      <div class="col" style="gap:8px">
+        <div class="wrap" style="justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:nowrap"><label for="c-hr" style="font-size:15px;font-weight:600">Humedad relativa máxima</label><span style="font-family:var(--display);font-size:22px;font-weight:700" class="num"><span id="v-hr">{{ ajustes.limite_hr }}</span> %</span></div>
+        <input id="c-hr" class="rango" type="range" min="60" max="90" step="1" value="{{ ajustes.limite_hr }}" data-ajuste="limite_hr" data-valor="v-hr">
+      </div>
+      <div class="col" style="gap:8px">
+        <div class="wrap" style="justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:nowrap"><label for="c-t" style="font-size:15px;font-weight:600">Temperatura máxima</label><span style="font-family:var(--display);font-size:22px;font-weight:700" class="num"><span id="v-t">{{ ajustes.limite_t }}</span> °C</span></div>
+        <input id="c-t" class="rango" type="range" min="35" max="55" step="1" value="{{ ajustes.limite_t }}" data-ajuste="limite_t" data-valor="v-t">
+      </div>
+      <div class="muted" style="font-size:14px;line-height:1.5">Por encima de estos valores el lote pasa a «Riesgo». Si no llega una lectura en 5 minutos, pasa a «Sin conexión». El sensor mide el aire del área de secado, no el suelo ni el grano.</div>
+      <form method="post" action="{% url 'restablecer_limites' %}" class="btn-form" style="align-self:flex-start">{% csrf_token %}<button type="submit" class="btn btn--outline btn--sm">Restablecer límites</button></form>
+    </div>
+
+    <div class="card gap-16">
+      <h2 class="h2">Acciones automáticas</h2>
+      <div class="fila-sw">
+        <div style="min-width:0"><div id="sw1-l" style="font-weight:600">Alerta automática en el sensor</div><div class="muted" style="font-size:14px;line-height:1.5">Enciende el LED y el zumbador del sensor al pasar un límite, aunque la aplicación esté cerrada.</div></div>
+        <button type="button" role="switch" aria-labelledby="sw1-l" aria-checked="{% if ajustes.alerta_nodo %}true{% else %}false{% endif %}" class="interruptor" data-ajuste="alerta_nodo"><span></span></button>
+      </div>
+      <div class="fila-sw" style="border-top:1px solid var(--linea-suave);padding-top:16px">
+        <div style="min-width:0"><div id="sw2-l" style="font-weight:600">Aviso en el teléfono</div><div class="muted" style="font-size:14px;line-height:1.5">Muestra una notificación cuando la aplicación está abierta y llega una alerta nueva.</div></div>
+        <button type="button" role="switch" aria-labelledby="sw2-l" aria-checked="{% if ajustes.aviso_telefono %}true{% else %}false{% endif %}" class="interruptor" data-ajuste="aviso_telefono" data-notificar><span></span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="h2">Sensores vinculados</h2>
+      <div class="col">
+        {% if not vistas %}<div class="muted" style="font-size:14px">Todavía no hay sensores vinculados a un lote.</div>{% endif %}
+        {% for v in vistas %}
+        <div class="lista-fila" style="padding:10px 0">
+          <span style="width:10px;height:10px;border-radius:50%;flex:none;background:{% if v.off %}#8A948C{% else %}var(--hoja){% endif %}"></span>
+          <span style="flex:1;min-width:0"><span style="font-weight:700">Sensor {{ v.sensor_codigo }}</span><span class="muted" style="font-size:14px"> · lote {{ v.id }}</span></span>
+          <span style="font-size:14px;font-weight:600;color:{% if v.off %}var(--off){% else %}var(--hoja-osc){% endif %}">{% if v.off %}Sin conexión{% else %}Conectado{% endif %}</span>
+          <span class="muted" style="font-size:14px;min-width:64px;text-align:right">{{ v.bat }} %</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="demo-caja">
+        <div class="muted" style="font-size:14px;line-height:1.5"><strong style="color:var(--cacao)">Modo demostración.</strong> Los sensores simulados envían una lectura cada 2 minutos mientras la aplicación está abierta.</div>
+        <div class="wrap" style="gap:10px;align-items:center;justify-content:space-between;flex-wrap:nowrap">
+          <span id="sw3-l" style="font-weight:600;font-size:15px">Lecturas simuladas</span>
+          <button type="button" role="switch" aria-labelledby="sw3-l" aria-checked="{% if ajustes.simulacion %}true{% else %}false{% endif %}" class="interruptor" data-ajuste="simulacion"><span></span></button>
+        </div>
+        {% if sensor_demo %}
+        <form method="post" action="{% url 'alternar_pausa' sensor_demo.pk %}" class="btn-form" style="align-self:flex-start">{% csrf_token %}
+          <button type="submit" class="btn btn--outline btn--sm">{% if sensor_demo.pausado %}Volver a conectar el sensor {{ sensor_demo.codigo }}{% else %}Simular pérdida de señal del sensor {{ sensor_demo.codigo }}{% endif %}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'salir' %}" class="only-narrow btn-form">{% csrf_token %}<button type="submit" class="btn btn--danger" style="width:100%">Cerrar sesión</button></form>
+  </div>
+</div>
+{% endblock %}

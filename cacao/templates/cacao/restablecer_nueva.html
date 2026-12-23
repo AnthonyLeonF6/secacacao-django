@@ -1,0 +1,19 @@
+{% extends 'cacao/auth_base.html' %}
+{% load cacao_extras %}
+{% block titulo_doc %}Crea una contraseña nueva · SECACACAO{% endblock %}
+{% block form %}
+<form method="post" class="auth__box" style="gap:16px" novalidate>
+  {% csrf_token %}
+  <h1 class="h1">Crea una contraseña nueva</h1>
+  <div class="field">
+    <label for="n-clave">Contraseña nueva</label>
+    <input id="n-clave" name="clave" class="input" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+  </div>
+  <div class="field">
+    <label for="n-clave2">Repite la contraseña</label>
+    <input id="n-clave2" name="clave2" class="input" type="password" autocomplete="new-password">
+  </div>
+  {% if error %}<div role="alert" class="aviso-error">{% icono 'circuloAviso' 20 2.2 %}<span>{{ error }}</span></div>{% endif %}
+  <button type="submit" class="btn">Guardar contraseña</button>
+</form>
+{% endblock %}

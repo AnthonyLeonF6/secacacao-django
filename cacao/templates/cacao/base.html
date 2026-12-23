@@ -1,0 +1,63 @@
+{% extends 'cacao/base_doc.html' %}
+{% load static cacao_extras %}
+{% block titulo_doc %}{{ titulo }} · SECACACAO{% endblock %}
+{% block cuerpo %}
+<div class="app" id="app" data-sim="{% if ajustes.simulacion %}1{% else %}0{% endif %}" data-aviso="{% if ajustes.aviso_telefono %}1{% else %}0{% endif %}" data-refrescar="{% if refrescar %}1{% else %}0{% endif %}"
+     data-url-simular="{% url 'api_simular' %}" data-url-ajustes="{% url 'api_ajustes' %}" data-url-lectura="{% url 'api_lectura' %}" data-url-ble="{% url 'api_sensor_ble' %}">
+  <aside class="side only-wide">
+    <div class="side__brand">
+      <img class="brand__logo" src="{% static 'cacao/img/logo-oscuro.png' %}" width="34" height="34" alt="Logo de SECACACAO">
+      <div class="brand__name">SECACACAO</div>
+    </div>
+    <a class="side__item{% if pagina == 'panel' %} is-active{% endif %}" href="{% url 'panel' %}" {% if pagina == 'panel' %}aria-current="page"{% endif %}>{% icono 'panel' %}Panel</a>
+    <a class="side__item{% if pagina == 'alertas' %} is-active{% endif %}" href="{% url 'alertas' %}" {% if pagina == 'alertas' %}aria-current="page"{% endif %}>{% icono 'campana' %}Alertas{% if n_pendientes %}<span class="side__contador">{{ n_pendientes }}</span>{% endif %}</a>
+    <a class="side__item{% if pagina == 'historial' %} is-active{% endif %}" href="{% url 'historial' %}" {% if pagina == 'historial' %}aria-current="page"{% endif %}>{% icono 'grafico' %}Historial</a>
+    <a class="side__item{% if pagina == 'registrar' %} is-active{% endif %}" href="{% url 'registrar_lote' %}" {% if pagina == 'registrar' %}aria-current="page"{% endif %}>{% icono 'mas' %}Registrar lote</a>
+    <a class="side__item{% if pagina == 'config' %} is-active{% endif %}" href="{% url 'configuracion' %}" {% if pagina == 'config' %}aria-current="page"{% endif %}>{% icono 'ajustes' %}Configuración</a>
+    <a class="side__item{% if pagina == 'ayuda' %} is-active{% endif %}" href="{% url 'ayuda' %}" {% if pagina == 'ayuda' %}aria-current="page"{% endif %}>{% icono 'ayuda' %}Ayuda</a>
+    {% if perfil.es_admin %}<a class="side__item{% if pagina == 'admin' %} is-active{% endif %}" href="{% url 'administracion' %}" {% if pagina == 'admin' %}aria-current="page"{% endif %}>{% icono 'ajustes' %}Administración</a>{% endif %}
+    <div class="side__foot">
+      <div class="finca-card">
+        <div class="eyebrow">Finca</div>
+        <div style="font-weight:700;font-size:15px">{{ perfil.finca }}</div>
+        <div class="muted" style="font-size:13px">Usuario: {{ perfil.usuario }}{% if perfil.es_admin %} · Administrador{% endif %}</div>
+      </div>
+      <form method="post" action="{% url 'salir' %}" class="btn-form">{% csrf_token %}
+        <button type="submit" class="logout">{% icono 'salir' %}Cerrar sesión</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="top">
+      <div class="top__titulo">
+        <img class="brand__logo only-narrow" src="{% static 'cacao/img/logo-oscuro.png' %}" width="38" height="38" alt="Logo de SECACACAO">
+        <div style="min-width:0">
+          <div class="eyebrow top__eyebrow">{{ perfil.finca }}</div>
+          <h1 class="top__h1">{{ titulo }}</h1>
+        </div>
+      </div>
+      <div class="top__der">
+        <span class="pill-bt{% if bt_off %} is-off{% endif %}"><i></i>{{ bt_texto }}</span>
+        <span class="muted" style="font-size:14px">Última lectura: {% if ultima_lectura_ms %}{{ ultima_lectura_ms|hhmm }}{% else %}—{% endif %}</span>
+        <a class="btn-ayuda only-narrow" href="{% url 'ayuda' %}" aria-label="Ayuda">{% icono 'ayuda' %}</a>
+      </div>
+    </header>
+    <div class="banner-offline" id="banner-offline" role="status" hidden>{% icono 'sinInternet' 18 2 %}Sin internet: no se pueden guardar cambios ni recibir lecturas nuevas hasta que vuelva la conexión.</div>
+    <main class="main" id="contenido" tabindex="-1">{% block contenido %}{% endblock %}</main>
+    <nav class="bottom only-narrow" aria-label="Menú principal">
+      <a class="bottom__item{% if pagina == 'panel' %} is-active{% endif %}" href="{% url 'panel' %}" {% if pagina == 'panel' %}aria-current="page"{% endif %}><span class="bottom__icono">{% icono 'panel' 22 %}</span>Panel</a>
+      <a class="bottom__item{% if pagina == 'alertas' %} is-active{% endif %}" href="{% url 'alertas' %}" {% if pagina == 'alertas' %}aria-current="page"{% endif %}><span class="bottom__icono">{% icono 'campana' 22 %}{% if n_pendientes %}<span class="bottom__contador">{{ n_pendientes }}</span>{% endif %}</span>Alertas</a>
+      <a class="bottom__item{% if pagina == 'historial' %} is-active{% endif %}" href="{% url 'historial' %}" {% if pagina == 'historial' %}aria-current="page"{% endif %}><span class="bottom__icono">{% icono 'grafico' 22 %}</span>Historial</a>
+      <a class="bottom__item{% if pagina == 'registrar' %} is-active{% endif %}" href="{% url 'registrar_lote' %}" {% if pagina == 'registrar' %}aria-current="page"{% endif %}><span class="bottom__icono">{% icono 'mas' 22 %}</span>Registrar</a>
+      <a class="bottom__item{% if pagina == 'config' %} is-active{% endif %}" href="{% url 'configuracion' %}" {% if pagina == 'config' %}aria-current="page"{% endif %}><span class="bottom__icono">{% icono 'ajustes' 22 %}</span>Ajustes</a>
+    </nav>
+  </div>
+
+  {% if messages %}{% for m in messages %}<div class="toast" role="status" data-toast data-nivel="{{ m.level_tag }}">{{ m }}</div>{% endfor %}{% endif %}
+  {% block modales %}{% endblock %}
+</div>
+<script src="{% static 'cacao/js/bluetooth.js' %}"></script>
+<script src="{% static 'cacao/js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+{% endblock %}

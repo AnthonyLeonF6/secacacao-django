@@ -1,0 +1,6 @@
+{% load cacao_extras %}{% if not eventos %}<div style="font-size:14px" class="muted">{{ vacio }}</div>{% endif %}{% for e in eventos %}
+<div class="evento evento--fijo">
+  <span class="evento__letra">{{ e.letra }}</span>
+  <span class="evento__hora">{{ e.ms|hhmm }}</span>
+  <span class="col" style="gap:2px;min-width:0"><span style="font-weight:700;font-size:15px">{{ e.titulo }}</span><span class="muted" style="font-size:13px;line-height:1.4">{{ e.detalle }}</span></span>
+</div>{% endfor %}

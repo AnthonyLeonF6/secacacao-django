@@ -1,0 +1,17 @@
+{% load l10n %}{% localize off %}
+<div class="grafico" style="height:{{ alto }}px" role="img" aria-label="Gráfico de {{ nombre }} con límite de {{ limite }}{{ unidad }}">
+  <div class="grafico__area">
+    <div style="position:absolute;left:0;right:0;top:0;height:{{ g.limite_top }}%;background:var(--riesgo-claro)"></div>
+    {% for m in g.marcas %}<div class="grafico__linea-y" style="top:{{ m.top }}%"><span>{{ m.label }}</span></div>{% endfor %}
+    <div class="grafico__limite" style="top:{{ g.limite_top }}%"></div>
+    <span class="grafico__limite-txt" style="top:calc({{ g.limite_top }}% - 20px)">Límite {{ limite }}{{ unidad }}</span>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+      {% if g.gap %}<path d="{{ g.gap }}" fill="none" stroke="#8A948C" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>{% endif %}
+      {% if g.line %}<path d="{{ g.line }}" fill="none" stroke="var(--hoja)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>{% endif %}
+    </svg>
+    {% for p in g.puntos %}<div class="grafico__punto" style="width:{{ p.r|add:p.r }}px;height:{{ p.r|add:p.r }}px;left:calc({{ p.left }}% - {{ p.r }}px);top:calc({{ p.top }}% - {{ p.r }}px);background:{% if p.riesgo %}var(--riesgo){% else %}var(--hoja){% endif %}"></div>{% endfor %}
+    {% for e in pins %}<div class="grafico__pin" style="left:{{ e.left }}%"><div>{{ e.letra }}</div></div>{% endfor %}
+    {% for h in g.horas %}<span class="grafico__x" style="left:{{ h.left }}%">{{ h.label }}</span>{% endfor %}
+  </div>
+</div>
+{% endlocalize %}

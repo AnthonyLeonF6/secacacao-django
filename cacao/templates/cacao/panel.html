@@ -1,0 +1,70 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+<div class="col gap-20">
+  <div class="stats">
+    <div class="stat"><div class="stat__rotulo">Lotes en secado</div><div class="stat__valor">{{ vistas|length }}</div></div>
+    <div class="stat"><div class="stat__rotulo">Alertas pendientes</div><div class="stat__valor" style="color:{% if n_pendientes %}var(--riesgo){% else %}var(--cacao){% endif %}">{{ n_pendientes }}</div></div>
+    <div class="stat"><div class="stat__rotulo">Momentos inusuales hoy</div><div class="stat__valor">{{ eventos_hoy|length }}</div></div>
+  </div>
+
+  {% if primera %}
+  <div class="banner-riesgo">
+    {% icono 'triangulo' 24 2 'var(--riesgo-osc)' %}
+    <div style="flex:1 1 220px;min-width:0">
+      <div style="font-weight:700;color:var(--riesgo-osc)">Lote {{ primera.lote }} · {{ primera.titulo }}</div>
+      <div style="font-size:14px;color:var(--riesgo-osc)">{{ primera.valor }}</div>
+    </div>
+    <a href="{% url 'alertas' %}" class="btn btn--risk btn--md">Ver alerta</a>
+  </div>
+  {% endif %}
+
+  <div class="wrap gap-20" style="align-items:flex-start">
+    <div class="col" style="flex:2 1 520px;min-width:0;gap:12px">
+      <div class="wrap" style="align-items:center;justify-content:space-between;gap:12px">
+        <h2 class="h2 h2--lg">Lotes en secado</h2>
+        <a href="{% url 'registrar_lote' %}" class="btn btn--outline btn--md">{% icono 'masSolo' 18 2.4 %}Registrar lote</a>
+      </div>
+      {% if not vistas %}
+      <div class="vacio">
+        {% icono 'panel' 36 2 'var(--hoja)' %}
+        <div class="h2 h2--lg">Aún no tienes lotes</div>
+        <p>Registra tu primer lote y vincula un sensor, o carga datos de demostración para recorrer la aplicación.</p>
+        <div class="wrap" style="gap:10px;justify-content:center;margin-top:6px">
+          <a href="{% url 'registrar_lote' %}" class="btn btn--md">Registrar lote</a>
+          <form method="post" action="{% url 'cargar_demo' %}" class="btn-form">{% csrf_token %}<button type="submit" class="btn btn--outline btn--md">Cargar datos de demostración</button></form>
+        </div>
+      </div>
+      {% else %}
+      <div class="lotes-grid">
+        {% for v in vistas %}
+        <a class="lote{% if v.riesgo %} is-riesgo{% endif %}{% if v.off %} is-off{% endif %}" href="{% url 'lote' v.id %}" aria-label="Abrir el lote {{ v.id }}">
+          <div class="wrap" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:nowrap">
+            <div><div class="lote__cod">{{ v.id }}</div><div class="muted" style="font-size:14px">{{ v.area_nombre }}</div></div>
+            {% estado v.estado %}
+          </div>
+          <div class="wrap" style="gap:28px;flex-wrap:nowrap">
+            <div><div class="muted" style="font-size:13px">Temperatura</div><div class="lote__medida">{{ v.t|grados }}</div></div>
+            <div><div class="muted" style="font-size:13px">Humedad aire</div><div class="lote__medida">{% if v.hr is None %}—{% else %}{{ v.hr|porc }} HR{% endif %}</div></div>
+          </div>
+          {% if v.riesgo %}{% spark v.lecturas ahora 'var(--riesgo)' %}{% elif v.off %}{% spark v.lecturas ahora '#8A948C' %}{% else %}{% spark v.lecturas ahora 'var(--hoja)' %}{% endif %}
+          <div class="muted" style="font-size:13px">Sensor {{ v.sensor_codigo }} · batería {{ v.bat }} % · lectura {% if v.ultima %}{{ v.ultima.ms|hhmm }}{% else %}—{% endif %}</div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card" style="flex:1 1 280px;min-width:0;gap:6px">
+      <h2 class="h2" style="margin-bottom:6px">Momentos inusuales de hoy</h2>
+      {% if not eventos_hoy %}<div class="muted" style="font-size:14px">Hoy no hubo saltos bruscos ni pérdidas de señal.</div>{% endif %}
+      {% for e in eventos_hoy %}
+      <a class="evento" href="{% url 'lote' e.lote %}">
+        <span class="evento__hora">{{ e.ms|hhmm }}</span>
+        <span class="col" style="gap:2px;min-width:0"><span style="font-weight:700;font-size:15px">Lote {{ e.lote }} · {{ e.titulo }}</span><span class="muted" style="font-size:13px;line-height:1.4">{{ e.detalle }}</span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

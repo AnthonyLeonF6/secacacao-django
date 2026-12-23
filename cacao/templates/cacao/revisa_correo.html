@@ -1,0 +1,20 @@
+{% extends 'cacao/auth_base.html' %}
+{% load cacao_extras %}
+{% block titulo_doc %}Revisa tu correo · SECACACAO{% endblock %}
+{% block form %}
+<div class="auth__box verificar" style="gap:16px">
+  <div class="verificar__icono">{% icono 'sobre' 30 2 %}</div>
+  <h1 class="h1">Revisa tu correo</h1>
+  <div style="font-size:16px;line-height:1.5">Te enviamos un enlace de confirmación a <strong>{{ correo }}</strong>. Ábrelo para activar tu cuenta y luego inicia sesión.</div>
+  <div class="muted" style="font-size:14px">¿No lo ves? Revisa la carpeta de spam o correo no deseado.</div>
+  {% if aviso_ok %}<div role="status" style="font-size:14px;font-weight:600">{{ aviso_ok }}</div>{% endif %}
+  {% if aviso_error %}<div role="alert" class="aviso-error">{{ aviso_error }}</div>{% endif %}
+  <form method="post" action="{% url 'reenviar_confirmacion' %}" style="width:100%;display:flex;flex-direction:column">
+    {% csrf_token %}
+    <input type="hidden" name="correo" value="{{ correo }}">
+    <input type="hidden" name="volver" value="revisa">
+    <button type="submit" class="btn btn--outline" id="btn-reenviar" data-espera="{{ espera }}" disabled>Reenviar correo ({{ espera }} s)</button>
+  </form>
+  <a href="{% url 'ingresar' %}" class="btn">Ya confirmé mi correo</a>
+</div>
+{% endblock %}

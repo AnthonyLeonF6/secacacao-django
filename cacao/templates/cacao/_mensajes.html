@@ -1,0 +1,5 @@
+{% load cacao_extras %}{% for m in messages %}
+<div role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}" class="{% if m.level_tag == 'error' %}aviso-error{% else %}aviso-ok{% endif %}">
+  {% if m.level_tag == 'error' %}{% icono 'circuloAviso' 20 2.2 %}{% else %}{% icono 'circuloCheck' 20 2.2 %}{% endif %}<span>{{ m }}</span>
+</div>
+{% endfor %}

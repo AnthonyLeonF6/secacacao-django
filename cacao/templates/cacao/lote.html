@@ -1,0 +1,78 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+<div class="col gap-16">
+  <a href="{% url 'panel' %}" class="btn--back" style="text-decoration:none">{% icono 'atras' 20 2.4 %}Volver al panel</a>
+  <div class="wrap gap-20" style="align-items:flex-start">
+    <div class="col gap-16" style="flex:1 1 340px;min-width:0">
+      {% if v.riesgo %}
+      <div class="estado-caja estado-caja--riesgo">{% icono 'triangulo' 26 %}<div><h3>Riesgo ambiental</h3><div style="font-size:15px">{{ v.titulo_alerta }}: {{ v.valor_alerta }}</div></div></div>
+      {% elif v.ok %}
+      <div class="estado-caja estado-caja--ok">{% icono 'circuloCheck' 26 2.2 %}<div><h3>Sin alerta</h3><div style="font-size:15px">Sin riesgo detectado por estas reglas.</div></div></div>
+      {% else %}
+      <div class="estado-caja estado-caja--off">
+        <div class="wrap" style="gap:12px;align-items:flex-start;flex-wrap:nowrap">
+          {% icono 'circuloCruz' 26 2.2 %}
+          <div><h3>Sin conexión con el sensor</h3>
+            <div style="font-size:15px">No llega una lectura hace más de 5 minutos. Acércate al sensor y verifica el Bluetooth y la batería.{% if v.ultima %} Los valores de abajo son de las {{ hora }}.{% else %} Todavía no hay lecturas de este lote.{% endif %}</div>
+          </div>
+        </div>
+        {% if v.sensor.simulado %}
+        <form method="post" action="{% url 'reconectar_sensor' v.id %}" class="btn-form">{% csrf_token %}<button type="submit" class="btn btn--md" style="align-self:flex-start">Reconectar sensor</button></form>
+        {% else %}
+        <button type="button" class="btn btn--md" style="align-self:flex-start" data-ble-conectar="{{ v.sensor.pk }}">Reconectar sensor</button>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+        {% for m in medidas %}
+        <div class="medida">
+          <div class="muted" style="font-size:14px">{{ m.rotulo }}</div>
+          <div class="medida__valor">{{ m.valor }}</div>
+          <div class="barra"><div class="barra__relleno" style="width:{{ m.fill }}%;background:{% if m.riesgo %}var(--riesgo){% else %}var(--hoja){% endif %}"></div><div class="barra__limite" style="left:{{ m.limite_pos }}%"></div></div>
+          <div class="muted" style="font-size:12.5px">{{ m.limite_txt }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="card card--16" style="gap:6px;font-size:15px;line-height:1.5">
+        <div><strong>Área de secado:</strong> {{ v.area_nombre }} · inicio {{ v.inicio }}</div>
+        <div><strong>Sensor {{ v.sensor_codigo }}:</strong> {% if v.off %}sin conexión{% else %}conectado{% endif %} · batería {{ v.bat }} %</div>
+        <div><strong>Última lectura:</strong> {% if v.ultima %}hoy, {{ hora }}{% else %}sin lecturas hoy{% endif %}</div>
+      </div>
+
+      {% if not v.sensor.simulado %}
+      <div class="card card--16" style="gap:8px">
+        <div style="font-weight:700">Sensor Bluetooth real</div>
+        <div class="muted" style="font-size:14px;line-height:1.5">Para recibir lecturas, deja esta pantalla abierta y conéctate. El navegador pedirá elegir el sensor.</div>
+        <div class="wrap" style="gap:10px;align-items:center">
+          <button type="button" class="btn btn--outline btn--md" data-ble-conectar="{{ v.sensor.pk }}">{% icono 'bluetooth' 18 %}Conectar por Bluetooth</button>
+          <span class="muted" style="font-size:14px" id="ble-estado" role="status"></span>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if v.riesgo %}
+      <div class="recomendacion"><div style="font-weight:700">Recomendación</div><div style="font-size:15px;line-height:1.5">Proteger el cacao de la lluvia.<br>Verificar la humedad del grano con un instrumento adecuado.</div></div>
+      {% endif %}
+
+      <div class="wrap" style="gap:12px">
+        <a href="{% url 'alertas' %}" class="btn btn--md" style="flex:1 1 150px">Consultar alertas</a>
+        <a href="{% url 'historial' %}?lote={{ v.id|urlencode }}" class="btn btn--outline btn--md" style="flex:1 1 150px">Ver historial</a>
+      </div>
+    </div>
+
+    <div class="col gap-16" style="flex:1.4 1 420px;min-width:0">
+      <div class="card card--16" style="padding:16px 16px 12px;gap:10px">
+        <div class="wrap" style="justify-content:space-between;align-items:baseline;gap:12px"><h2 class="h2">Humedad de hoy</h2><span class="muted" style="font-size:13px">{{ dominio_txt }}</span></div>
+        {% grafico v.lecturas 'hr' lim.hr v.eventos 236 ahora %}
+      </div>
+      <div class="card" style="gap:4px">
+        <h2 class="h2" style="margin-bottom:6px">Momentos inusuales</h2>
+        {% lista_eventos v.eventos 'Este lote no tuvo saltos bruscos ni pérdidas de señal hoy.' %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

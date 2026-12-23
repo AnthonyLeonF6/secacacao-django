@@ -1,0 +1,55 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+<div class="col gap-16" style="max-width:760px">
+  <div role="group" aria-label="Filtrar alertas" class="tabs">
+    <a class="tab" href="{% url 'alertas' %}" aria-pressed="{% if tab == 'pend' %}true{% else %}false{% endif %}">Pendientes ({{ pend|length }})</a>
+    <a class="tab" href="{% url 'alertas' %}?tab=done" aria-pressed="{% if tab == 'done' %}true{% else %}false{% endif %}">Atendidas ({{ hechas|length }})</a>
+  </div>
+
+  {% if tab == 'pend' %}
+    {% for a in pend %}
+    <div class="alerta">
+      <div class="wrap" style="justify-content:space-between;align-items:center;gap:12px">
+        <div class="wrap" style="align-items:center;gap:10px"><span class="badge badge--riesgo">{% icono 'exclamacion' 14 3 %}RIESGO</span><span class="alerta__lote">Lote {{ a.lote }}</span></div>
+        <span class="muted" style="font-size:14px">{{ a.creada }}</span>
+      </div>
+      <div style="font-size:17px;font-weight:600">{{ a.titulo }}</div>
+      <div class="num" style="font-size:15px;color:var(--texto-2)">{{ a.valor }}</div>
+      <div class="dashed"><strong>Recomendación</strong><br>Proteger el lote de la lluvia. Verificar la humedad del grano.</div>
+      <button type="button" class="btn" data-confirmar data-accion="{% url 'revisar_alerta' a.id %}" data-lote="{{ a.lote }}">Marcar como revisada</button>
+      <div class="muted" style="font-size:13px;text-align:center">La alerta no confirma daño en el grano.</div>
+    </div>
+    {% empty %}
+    <div class="vacio">{% icono 'circuloCheck' 36 2 'var(--hoja)' %}<div class="h2 h2--lg">No hay alertas pendientes</div><p>Todos los lotes están dentro de los límites o ya revisaste sus alertas.</p></div>
+    {% endfor %}
+  {% else %}
+    {% for a in hechas %}
+    <div class="alerta alerta--hecha">
+      <div class="wrap" style="justify-content:space-between;align-items:center;gap:12px">
+        <div class="wrap" style="align-items:center;gap:10px"><span class="badge badge--ok">{% icono 'check' 14 3 %}ATENDIDA</span><span class="alerta__lote">Lote {{ a.lote }}</span></div>
+        <span class="muted" style="font-size:14px">{{ a.creada }}</span>
+      </div>
+      <div style="font-size:16px;font-weight:600">{{ a.titulo }}</div>
+      <div class="num" style="font-size:15px;color:var(--texto-2)">{{ a.valor }}</div>
+      <div class="muted" style="font-size:14px">Revisada {{ a.revisada }} · {{ a.revisada_por }}</div>
+    </div>
+    {% empty %}
+    <div class="vacio"><div class="h2 h2--lg">Aún no hay alertas atendidas</div><p>Cuando marques una alerta como revisada, aparecerá aquí con la hora y el usuario.</p></div>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block modales %}
+<div class="modal" id="dlg" hidden>
+  <form method="post" id="dlg-form" role="dialog" aria-modal="true" aria-labelledby="dlg-t" class="modal__caja">
+    {% csrf_token %}
+    <h2 id="dlg-t">¿Registrar revisión?</h2>
+    <div style="font-size:16px;line-height:1.5">Se guardará la revisión de la alerta del lote <span id="dlg-lote"></span>. El estado de riesgo no cambia hasta recibir nuevas lecturas.</div>
+    <div class="modal__botones">
+      <button type="button" class="btn btn--outline" id="dlg-cancelar">Cancelar</button>
+      <button type="submit" class="btn">Confirmar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+<div class="grid-2">
+  <div class="card" style="gap:14px">
+    <h2 class="h2">¿Qué significa cada estado?</h2>
+    <div class="estado-ayuda"><span class="badge badge--ok">{% icono 'check' 14 3 %}SIN ALERTA</span><span>Sin riesgo detectado por estas reglas.</span></div>
+    <div class="estado-ayuda"><span class="badge badge--riesgo">{% icono 'exclamacion' 14 3 %}RIESGO</span><span>La humedad del aire o la temperatura pasó el límite. Revisa las condiciones del secado.</span></div>
+    <div class="estado-ayuda"><span class="badge badge--off">{% icono 'cruz' 14 3 %}SIN CONEXIÓN</span><span>No llega una lectura hace 5 minutos. Acércate al sensor y verifica Bluetooth y batería.</span></div>
+  </div>
+  <div class="card" style="gap:14px">
+    <h2 class="h2">¿Cómo reconectar un sensor?</h2>
+    <div class="paso"><b>1</b><span>Acércate al sensor, a menos de 10 m y con vista directa.</span></div>
+    <div class="paso"><b>2</b><span>Verifica que el Bluetooth del teléfono esté encendido y que el sensor tenga batería.</span></div>
+    <div class="paso"><b>3</b><span>Abre el lote y pulsa «Reconectar sensor».</span></div>
+  </div>
+  <div class="card" style="gap:10px">
+    <h2 class="h2">¿Qué mide SECACACAO?</h2>
+    <div style="font-size:15px;line-height:1.5">La temperatura y la humedad relativa del aire en el área de secado, con un sensor DHT22. No mide la humedad del grano: para eso usa un instrumento aparte. Una alerta indica riesgo ambiental y no confirma daño en el grano.</div>
+  </div>
+  <div class="card" style="gap:10px">
+    <h2 class="h2">¿No me llega el correo de confirmación?</h2>
+    <div style="font-size:15px;line-height:1.5">Revisa la carpeta de spam o correo no deseado. Después, en «Ingresar», pulsa «Reenviar correo de confirmación» (puedes pedir uno por minuto). Si sigue sin llegar, pide a un administrador que active tu cuenta.</div>
+  </div>
+  <div class="card" style="gap:10px">
+    <h2 class="h2">¿Qué diferencia hay entre usuario y administrador?</h2>
+    <div style="font-size:15px;line-height:1.5">El <b>usuario</b> vigila sus propios lotes y alertas. El <b>administrador</b> además puede ver el resumen de la plataforma, activar o desactivar cuentas y dar o quitar el rol de administrador. Nadie puede ver los lotes de otra persona.</div>
+  </div>
+  <div class="card" style="gap:10px">
+    <h2 class="h2">¿Funciona sin internet?</h2>
+    <div style="font-size:15px;line-height:1.5">El sensor se conecta por Bluetooth directamente al teléfono, sin necesitar internet para medir. Para guardar las lecturas en tu cuenta, iniciar sesión y confirmar tu correo sí necesitas conexión; si se corta, la aplicación te avisa.</div>
+  </div>
+</div>
+{% endblock %}

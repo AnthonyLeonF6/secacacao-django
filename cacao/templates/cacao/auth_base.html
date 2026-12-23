@@ -1,0 +1,27 @@
+{% extends 'cacao/base_doc.html' %}
+{% load static cacao_extras %}
+{% block cuerpo %}
+<div class="app">
+  <div class="auth">
+    <div class="auth__brand">
+      <div class="brand">
+        <img class="brand__logo logo--auth" src="{% static 'cacao/img/logo-claro.png' %}" alt="Logo de SECACACAO" width="36" height="36">
+        <div class="brand__name">SECACACAO</div>
+      </div>
+      <div class="auth__claim only-wide">
+        <h2>Cuida el secado de tu cacao, lote por lote.</h2>
+        <div class="auth__list">
+          <div>{% icono 'check' 22 2.2 '#8FD3AE' %}Temperatura y humedad del aire en el área de secado</div>
+          <div>{% icono 'check' 22 2.2 '#8FD3AE' %}Alertas antes de que la lluvia moje el grano</div>
+          <div>{% icono 'check' 22 2.2 '#8FD3AE' %}Historial guardado en tu cuenta</div>
+        </div>
+      </div>
+      <div class="auth__foot only-wide">{% icono 'bluetooth' 20 2 '#8FD3AE' %}El sensor se conecta por Bluetooth al teléfono. Para guardar tus lecturas necesitas internet.</div>
+    </div>
+    <main class="auth__form" id="contenido" tabindex="-1">
+      <div class="auth__box">{% block form %}{% endblock %}</div>
+    </main>
+  </div>
+</div>
+<script src="{% static 'cacao/js/auth.js' %}"></script>
+{% endblock %}

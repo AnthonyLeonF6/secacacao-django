@@ -1,0 +1,10 @@
+{% extends 'cacao/auth_base.html' %}
+{% block titulo_doc %}Enlace vencido · SECACACAO{% endblock %}
+{% block form %}
+<div class="auth__box" style="gap:16px">
+  <h1 class="h1">Enlace vencido</h1>
+  <div class="auth__lead">Este enlace ya no es válido. Pide uno nuevo desde «Ayuda para ingresar».</div>
+  <a href="{% url 'restablecer_pedir' %}" class="btn">Pedir un enlace nuevo</a>
+  <a href="{% url 'ingresar' %}" class="btn--link">Volver a iniciar sesión</a>
+</div>
+{% endblock %}

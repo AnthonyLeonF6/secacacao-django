@@ -1,0 +1,12 @@
+{% extends 'cacao/base_doc.html' %}
+{% block titulo_doc %}No tienes permiso para entrar aquí · SECACACAO{% endblock %}
+{% block cuerpo %}
+<main class="pagina-error" id="contenido" tabindex="-1">
+  <div class="card">
+    <div class="eyebrow">Error 403</div>
+    <h1 class="h1" style="font-size:26px">No tienes permiso para entrar aquí</h1>
+    <p style="margin:0;line-height:1.5">Esta pantalla es solo para administradores. Si crees que es un error, pide a un administrador que revise tu cuenta.</p>
+    <a class="btn btn--md btn--link" href="/">Volver al panel</a>
+  </div>
+</main>
+{% endblock %}

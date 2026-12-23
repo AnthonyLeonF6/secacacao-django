@@ -1,0 +1,68 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+<section aria-labelledby="t-metricas" class="col gap-20">
+  <h2 class="h2" id="t-metricas">Resumen de la plataforma</h2>
+  <div class="metricas">
+    {% for rotulo, valor in metricas %}<div class="card card--16"><div class="eyebrow">{{ rotulo }}</div><div class="metrica__valor num">{{ valor }}</div></div>{% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="t-cuentas" class="card" style="margin-top:20px;gap:16px">
+  <h2 class="h2" id="t-cuentas">Cuentas</h2>
+  <form method="get" class="wrap" style="gap:8px;align-items:flex-end" role="search">
+    <div class="col" style="gap:6px;flex:1 1 220px">
+      <label for="a-q" style="font-size:14px;font-weight:600">Buscar por usuario, correo o finca</label>
+      <input id="a-q" name="q" class="input" value="{{ q }}" maxlength="60" autocomplete="off" style="width:auto">
+    </div>
+    <div class="col" style="gap:6px">
+      <label for="a-f" style="font-size:14px;font-weight:600">Mostrar</label>
+      <select id="a-f" name="f" class="input">
+        <option value="">Todas</option>
+        <option value="admin"{% if f == 'admin' %} selected{% endif %}>Administradores</option>
+        <option value="sin_confirmar"{% if f == 'sin_confirmar' %} selected{% endif %}>Sin confirmar correo</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn--sm">Buscar</button>
+    {% if q or f %}<a class="btn btn--outline btn--sm btn--link" href="{% url 'administracion' %}">Quitar filtros</a>{% endif %}
+  </form>
+  <div class="muted" style="font-size:14px" role="status">{{ total }} cuenta{{ total|pluralize }} encontrada{{ total|pluralize }}.</div>
+
+  {% if lista %}
+  <div class="tabla-caja">
+    <table class="tabla">
+      <caption class="sr-only">Cuentas registradas</caption>
+      <thead><tr><th scope="col">Usuario</th><th scope="col">Correo</th><th scope="col">Finca</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Lotes</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>
+      {% for u in lista %}
+        <tr>
+          <th scope="row">{{ u.perfil.usuario }}{% if u.pk == user.pk %} <span class="muted">(tú)</span>{% endif %}</th>
+          <td>{{ u.email }}</td>
+          <td>{{ u.perfil.finca }}</td>
+          <td>{% if u.perfil.es_admin %}<span class="badge badge--ok">ADMINISTRADOR</span>{% else %}Usuario{% endif %}</td>
+          <td>{% if u.is_active %}<span class="badge badge--ok">ACTIVA</span>{% else %}<span class="badge badge--off">SIN CONFIRMAR / INACTIVA</span>{% endif %}</td>
+          <td class="num">{{ u.n_lotes }}</td>
+          <td>
+            {% if u.pk != user.pk %}
+            <div class="acciones">
+              <form method="post" action="{% url 'admin_estado' u.pk %}" class="btn-form">{% csrf_token %}<input type="hidden" name="volver" value="{{ request.get_full_path }}"><button class="btn btn--outline btn--sm" type="submit">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>
+              <form method="post" action="{% url 'admin_rol' u.pk %}" class="btn-form">{% csrf_token %}<button class="btn btn--outline btn--sm" type="submit">{% if u.perfil.es_admin %}Quitar admin{% else %}Hacer admin{% endif %}</button></form>
+              {% if not u.is_active %}<form method="post" action="{% url 'admin_reenviar' u.pk %}" class="btn-form">{% csrf_token %}<button class="btn btn--outline btn--sm" type="submit">Reenviar correo</button></form>{% endif %}
+              <a class="btn btn--danger btn--sm btn--link" href="{% url 'admin_eliminar' u.pk %}">Eliminar</a>
+            </div>
+            {% else %}<span class="muted">—</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="wrap" style="gap:8px">
+    {% if pagina_n > 1 %}<a class="btn btn--outline btn--sm btn--link" href="?q={{ q|urlencode }}&f={{ f|urlencode }}&p={{ pagina_n|add:'-1' }}">← Anteriores</a>{% endif %}
+    {% if hay_mas %}<a class="btn btn--outline btn--sm btn--link" href="?q={{ q|urlencode }}&f={{ f|urlencode }}&p={{ pagina_n|add:'1' }}">Siguientes →</a>{% endif %}
+  </div>
+  {% else %}
+  <div class="vacio">No hay cuentas con esos filtros. Prueba con otra búsqueda.</div>
+  {% endif %}
+</section>
+{% endblock %}

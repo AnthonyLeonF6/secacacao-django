@@ -1,0 +1,71 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+{% if not vistas %}
+<div class="vacio">{% icono 'grafico' 36 2 'var(--muted)' %}<div class="h2 h2--lg">Aún no hay historial</div><p>Registra un lote y vincula un sensor para empezar a guardar lecturas.</p></div>
+{% else %}
+<div class="col gap-16">
+  <form method="get" class="filtros" id="form-historial">
+    <input type="hidden" name="lote" value="{{ sel.id }}">
+    <input type="hidden" name="metrica" value="{{ metrica }}">
+    <div class="field">
+      <div id="h-lot-l" class="label">Lote</div>
+      <div role="group" aria-labelledby="h-lot-l" class="chips">
+        {% for v in vistas %}<a class="chip" style="height:44px" href="?lote={{ v.id|urlencode }}&metrica={{ metrica }}&fecha={{ fecha }}" aria-pressed="{% if v.id == sel.id %}true{% else %}false{% endif %}">{{ v.id }}</a>{% endfor %}
+      </div>
+    </div>
+    <div class="field">
+      <label for="h-date">Fecha</label>
+      <input id="h-date" name="fecha" type="date" class="input input--44" value="{{ fecha }}" max="{{ hoy }}" data-autoenviar>
+    </div>
+    <div class="field">
+      <div id="h-met-l" class="label">Variable</div>
+      <div role="group" aria-labelledby="h-met-l" class="segmento">
+        <a href="?lote={{ sel.id|urlencode }}&metrica=hr&fecha={{ fecha }}" aria-pressed="{% if metrica == 'hr' %}true{% else %}false{% endif %}">Humedad</a>
+        <a href="?lote={{ sel.id|urlencode }}&metrica=t&fecha={{ fecha }}" aria-pressed="{% if metrica == 't' %}true{% else %}false{% endif %}">Temperatura</a>
+      </div>
+    </div>
+  </form>
+
+  {% if lecturas %}
+  <div class="wrap" style="gap:16px;align-items:flex-start">
+    <div class="col gap-16" style="flex:2 1 460px;min-width:0">
+      <div class="card card--16" style="padding:16px 16px 12px;gap:10px">
+        <div class="wrap" style="justify-content:space-between;align-items:baseline;gap:12px">
+          <h2 class="h2">{% if metrica == 'hr' %}Humedad relativa del aire (% HR){% else %}Temperatura del aire (°C){% endif %}</h2>
+          <span class="muted" style="font-size:13px">Lote {{ sel.id }} · {{ fecha_corta }}</span>
+        </div>
+        {% grafico lecturas metrica limite eventos 296 ahora %}
+        <div class="leyenda">
+          <span><i style="width:18px;height:3px;border-radius:2px;background:var(--hoja);display:inline-block"></i>Lectura</span>
+          <span><i style="width:18px;height:0;border-top:2px dashed #8A948C;display:inline-block"></i>Sin datos</span>
+          <span><i style="width:16px;height:16px;border-radius:50%;background:var(--cacao);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-style:normal">A</i>Momento inusual</span>
+        </div>
+      </div>
+      <div class="card" style="padding:16px 8px 8px;gap:8px">
+        <h2 class="h2" style="margin:0 12px">Lecturas recientes</h2>
+        <div style="overflow-x:auto">
+          <table class="tabla">
+            <thead><tr><th scope="col" style="width:20%">Hora</th><th scope="col" style="width:25%">Temperatura</th><th scope="col" style="width:25%">Humedad</th><th scope="col" style="width:30%">Estado</th></tr></thead>
+            <tbody>{% for f in filas %}<tr><th scope="row">{{ f.ms|hhmm }}</th><td>{{ f.t }}</td><td>{{ f.hr }}</td><td>{% estado f.estado True %}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        {% if n_filas > max_filas %}<div class="muted" style="font-size:13px;margin:0 12px 6px">Se muestran las {{ max_filas }} más recientes de {{ n_filas }}. El gráfico incluye todas.</div>{% endif %}
+      </div>
+    </div>
+    <div class="card" style="flex:1 1 280px;min-width:0;gap:4px">
+      <h2 class="h2" style="margin-bottom:6px">Momentos inusuales</h2>
+      {% lista_eventos eventos 'Este lote no tuvo saltos bruscos ni pérdidas de señal en esta fecha.' %}
+    </div>
+  </div>
+  {% else %}
+  <div class="vacio" style="padding:32px 20px">
+    {% icono 'grafico' 36 2 'var(--muted)' %}
+    <div class="h2 h2--lg">Sin lecturas guardadas el {{ fecha_corta }}</div>
+    <p>No hay lecturas de este lote en esa fecha. Prueba con otro día o vuelve a hoy.</p>
+    {% if not es_hoy %}<a class="btn btn--outline btn--md" style="margin-top:8px" href="?lote={{ sel.id|urlencode }}&metrica={{ metrica }}">Ir a hoy</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

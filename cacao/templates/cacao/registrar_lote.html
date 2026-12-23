@@ -1,0 +1,61 @@
+{% extends 'cacao/base.html' %}
+{% load cacao_extras %}
+{% block contenido %}
+<form method="post" class="wrap gap-20" style="align-items:flex-start" novalidate>
+  {% csrf_token %}
+  <div class="card gap-16" style="flex:1 1 340px;min-width:0">
+    <h2 class="h2">Datos del lote</h2>
+    <div class="field">
+      <label for="f-code">Código del lote</label>
+      <input id="f-code" name="codigo" class="input{% if errores.codigo %} input--err{% endif %}" value="{{ f.codigo }}" placeholder="Ej.: C-04" autocomplete="off" maxlength="12" aria-invalid="{% if errores.codigo %}true{% else %}false{% endif %}">
+      {% if errores.codigo %}<div role="alert" class="err">{{ errores.codigo }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="f-date">Fecha de inicio</label>
+      <input id="f-date" name="fecha" type="date" class="input{% if errores.fecha %} input--err{% endif %}" value="{{ f.fecha }}" max="{{ hoy }}">
+      {% if errores.fecha %}<div role="alert" class="err">{{ errores.fecha }}</div>{% endif %}
+    </div>
+    <div class="field" style="gap:8px">
+      <div id="f-area-l" class="label">Área de secado</div>
+      <div role="group" aria-labelledby="f-area-l" class="chips">
+        {% for a in areas %}<label class="chip"><input type="radio" name="area" value="{{ a.pk }}" {% if a.pk|stringformat:'s' == f.area %}checked{% endif %}>{{ a.nombre }}</label>{% endfor %}
+      </div>
+      {% if errores.area %}<div role="alert" class="err">{{ errores.area }}</div>{% endif %}
+      <a class="btn--link" style="align-self:flex-start;min-height:44px;padding:0;font-size:14px" href="{% url 'configuracion' %}">Administrar áreas de secado</a>
+    </div>
+  </div>
+
+  <div class="card" style="flex:1 1 340px;min-width:0;gap:14px">
+    <h2 class="h2">Sensor Bluetooth</h2>
+    <div class="muted" style="font-size:14px;line-height:1.5">Enciende el sensor y acércalo al teléfono. Elige uno disponible para vincularlo a este lote.</div>
+    <div class="wrap" style="gap:10px">
+      <button type="button" class="btn btn--outline btn--md" id="btn-buscar">{% icono 'bluetooth' 18 %}<span>Buscar sensores</span></button>
+      <button type="button" class="btn btn--outline btn--md" id="btn-ble-real" hidden>{% icono 'bluetooth' 18 %}Sensor real (Bluetooth)</button>
+    </div>
+    <div class="col" style="gap:10px" id="lista-sensores" {% if not escaneado %}hidden{% endif %}>
+      {% for x in sensores %}
+      {% if x.dueno %}
+      <div class="fila-sensor is-bloq">
+        <span class="col" style="gap:2px;text-align:left"><span style="font-weight:700;font-size:16px">Sensor {{ x.s.codigo }}</span><span class="muted" style="font-size:13px">Conectado · batería {{ x.s.bateria }} %</span></span>
+        <span style="flex:none;font-size:13px;font-weight:700;color:var(--muted)">En uso por {{ x.dueno.codigo }}</span>
+      </div>
+      {% else %}
+      <label class="fila-sensor">
+        <input type="radio" name="sensor" value="{{ x.s.pk }}" {% if x.s.pk|stringformat:'s' == f.sensor %}checked{% endif %}>
+        <span class="col" style="gap:2px;text-align:left"><span style="font-weight:700;font-size:16px">Sensor {{ x.s.codigo }}</span><span class="muted" style="font-size:13px">{% if x.s.simulado %}Señal {% if x.s.bateria > 80 %}fuerte{% else %}media{% endif %} · {% else %}Bluetooth real · {% endif %}batería {{ x.s.bateria }} %</span></span>
+        <span style="flex:none;font-size:13px;font-weight:700"><span class="sel-disp" style="color:var(--hoja)">Disponible</span><span class="sel-ok" style="color:var(--hoja-osc)">✓ Seleccionado</span></span>
+      </label>
+      {% endif %}
+      {% endfor %}
+    </div>
+    <div class="muted" id="msg-buscar" style="font-size:14px;border:1.5px dashed var(--off-borde);border-radius:12px;padding:14px 16px;line-height:1.5" {% if escaneado %}hidden{% endif %}>Pulsa «Buscar sensores» para ver los que están cerca.</div>
+    {% if errores.sensor %}<div role="alert" class="err">{{ errores.sensor }}</div>{% endif %}
+  </div>
+
+  {% if errores.general %}<div role="alert" class="aviso-error" style="flex:1 1 100%">{{ errores.general }}</div>{% endif %}
+  <div class="wrap" style="flex:1 1 100%;gap:12px;justify-content:flex-end">
+    <a href="{% url 'panel' %}" class="btn btn--outline" style="flex:0 1 180px">Cancelar</a>
+    <button type="submit" class="btn" style="flex:0 1 220px">Guardar lote</button>
+  </div>
+</form>
+{% endblock %}

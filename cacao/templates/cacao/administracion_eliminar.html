@@ -1,0 +1,12 @@
+{% extends 'cacao/base.html' %}
+{% block contenido %}
+<div class="card" style="max-width:560px;gap:14px">
+  <h2 class="h2 h2--lg">¿Eliminar la cuenta de {{ u.perfil.usuario }}?</h2>
+  <p style="margin:0;line-height:1.5">Se borrarán la cuenta <b>{{ u.email }}</b>, {{ n_lotes }} lote{{ n_lotes|pluralize }} y {{ n_lecturas }} lectura{{ n_lecturas|pluralize }}. <b>Esta acción no se puede deshacer.</b></p>
+  <p class="muted" style="margin:0;font-size:14px">Si solo quieres que no pueda entrar, usa «Desactivar»: conserva sus datos.</p>
+  <form method="post" class="modal__botones">{% csrf_token %}
+    <a class="btn btn--outline btn--md btn--link" href="{% url 'administracion' %}">No, volver</a>
+    <button type="submit" class="btn btn--risk btn--md">Sí, eliminar</button>
+  </form>
+</div>
+{% endblock %}
